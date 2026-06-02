@@ -1,0 +1,44 @@
+VERSION COMPLETE EN LIGNE - ATELIER PW1500G
+
+Cette archive contient l'application complète :
+- fiches moteurs ;
+- priorités ;
+- inspections fan avant et arrière ;
+- profils PW1500G gauche et droit ;
+- création, modification et déplacement des défauts ;
+- photos ;
+- configuration ;
+- génération PDF.
+
+MISE EN LIGNE SUR RENDER
+
+1. Créez un compte GitHub : https://github.com/
+2. Sur GitHub, créez un nouveau dépôt privé.
+3. Décompressez cette archive sur votre PC.
+4. Dans le dépôt GitHub, cliquez sur Add file > Upload files.
+5. Déposez le CONTENU du dossier décompressé puis validez avec Commit changes.
+6. Créez un compte Render : https://dashboard.render.com/
+7. Dans Render, cliquez sur New > Blueprint.
+8. Connectez votre dépôt GitHub et sélectionnez-le.
+9. Render détecte automatiquement le fichier render.yaml.
+10. Quand Render demande ATELIER_PASSWORD, choisissez votre mot de passe.
+11. Validez la création puis attendez la fin du déploiement.
+
+Votre application sera disponible sur une adresse du type :
+https://atelier-pw1500g.onrender.com
+
+IDENTIFIANT
+
+Nom d'utilisateur : atelier
+Mot de passe : celui que vous saisissez dans Render à l'étape 10.
+
+IMPORTANT
+
+La version complète utilise SQLite et conserve des photos. Le fichier render.yaml
+prévoit donc un disque persistant Render. Ce stockage nécessite un service Render
+payant. Sans disque persistant, les saisies peuvent disparaître lors d'un
+redémarrage ou d'un redéploiement.
+
+La protection incluse est adaptée à une démonstration privée. Pour un usage réel
+avec des données atelier sensibles, faites valider l'hébergement et la sécurité
+par votre service informatique.

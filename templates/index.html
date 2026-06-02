@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Atelier PW · Contrôle moteurs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <button class="brand brand-button" data-nav="home" aria-label="Retour à l’accueil">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <p class="eyebrow">Pratt &amp; Whitney · Atelier local</p>
+          <h1>Contrôle moteurs</h1>
+        </div>
+      </button>
+      <div class="header-nav">
+        <button data-nav="home">Accueil</button>
+        <button data-nav="inspection">Inspection</button>
+        <button data-nav="management">Entrées / sorties</button>
+        <button data-nav="settings">Configuration</button>
+      </div>
+      <div class="header-status">
+        <span class="status-dot"></span>
+        <span>Base locale active</span>
+        <strong id="today"></strong>
+      </div>
+    </header>
+
+    <main>
+      <section id="homeView" class="home-view view">
+        <div class="home-hero">
+          <div>
+            <p class="eyebrow">Pilotage atelier</p>
+            <h2>Bienvenue dans votre espace de suivi moteur</h2>
+            <p>Choisissez une activité pour lancer une inspection, organiser les mouvements atelier ou ajuster l’application à vos méthodes de travail.</p>
+          </div>
+          <div class="home-fan" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="home-stats">
+          <article>
+            <span>Moteurs présents</span>
+            <strong id="homePresentCount">0</strong>
+          </article>
+          <article>
+            <span>Priorités critiques</span>
+            <strong id="homeCriticalCount">0</strong>
+          </article>
+          <article>
+            <span>Défauts enregistrés</span>
+            <strong id="homeDefectCount">0</strong>
+          </article>
+        </div>
+
+        <div class="home-actions">
+          <button class="home-card inspection-card" data-nav="inspection">
+            <span class="card-number">01</span>
+            <div class="home-card-icon">◎</div>
+            <p class="eyebrow">Contrôle visuel</p>
+            <h3>Inspection moteur</h3>
+            <p>Sélectionnez un moteur selon la priorité, ouvrez sa fiche et positionnez précisément les défauts sur le fan.</p>
+            <strong>Ouvrir l’inspection <i>→</i></strong>
+          </button>
+          <button class="home-card management-card" data-nav="management">
+            <span class="card-number">02</span>
+            <div class="home-card-icon">⇄</div>
+            <p class="eyebrow">Organisation atelier</p>
+            <h3>Entrées, sorties et parc</h3>
+            <p>Enregistrez les arrivées, modifiez les fiches moteur, organisez les zones et préparez les sorties.</p>
+            <strong>Gérer les moteurs <i>→</i></strong>
+          </button>
+          <button class="home-card settings-card" data-nav="settings">
+            <span class="card-number">03</span>
+            <div class="home-card-icon">⚙</div>
+            <p class="eyebrow">Réglages locaux</p>
+            <h3>Configuration</h3>
+            <p>Ajoutez vos types de défauts, modèles moteur, zones atelier et étapes de contrôle directement dans l’application.</p>
+            <strong>Configurer l’outil <i>→</i></strong>
+          </button>
+        </div>
+      </section>
+
+      <section id="inspectionView" class="app-shell view hidden">
+        <aside class="engine-sidebar">
+          <button class="section-back" data-nav="home">← Accueil</button>
+          <div class="sidebar-header">
+            <div>
+              <p class="eyebrow">File atelier</p>
+              <h2>Moteurs</h2>
+            </div>
+            <span class="counter" id="engineCount">0</span>
+          </div>
+
+          <label class="search-box">
+            <span>⌕</span>
+            <input id="engineSearch" type="search" placeholder="Rechercher un moteur" />
+          </label>
+
+          <div class="priority-legend">
+            <span><i class="priority-dot critical"></i> Critique</span>
+            <span><i class="priority-dot high"></i> Haute</span>
+            <span><i class="priority-dot normal"></i> Normale</span>
+            <span><i class="priority-dot low"></i> Basse</span>
+          </div>
+
+          <div id="engineList" class="engine-list"></div>
+        </aside>
+
+        <section class="workspace">
+          <div id="emptyState" class="empty-state">
+            <div class="empty-fan"></div>
+            <p class="eyebrow">Dossier moteur</p>
+            <h2>Sélectionnez un moteur</h2>
+            <p>Ouvrez une fiche pour afficher le fan à 360° et saisir les défauts constatés.</p>
+          </div>
+
+          <div id="engineWorkspace" class="engine-workspace hidden">
+            <section class="engine-hero">
+              <div>
+                <button id="mobileBack" class="mobile-back">← Retour à la liste</button>
+                <p class="eyebrow">Fiche moteur</p>
+                <div class="title-row">
+                  <h2 id="engineSerial"></h2>
+                  <span id="engineModel" class="model-chip"></span>
+                </div>
+                <p id="engineMeta" class="engine-meta"></p>
+              </div>
+              <div class="hero-actions">
+                <label class="priority-control">
+                  <span>Priorité</span>
+                  <select id="prioritySelect">
+                    <option value="critique">Critique</option>
+                    <option value="haute">Haute</option>
+                    <option value="normale">Normale</option>
+                    <option value="basse">Basse</option>
+                  </select>
+                </label>
+                <a id="pdfButton" class="pdf-button" href="#" target="_blank">
+                  <span>↓</span> Générer le PDF
+                </a>
+              </div>
+            </section>
+
+            <section class="stats-grid">
+              <article class="stat-card">
+                <span>Statut actuel</span>
+                <strong id="engineStatus"></strong>
+              </article>
+              <article class="stat-card">
+                <span>Défauts saisis</span>
+                <strong id="defectCount">0</strong>
+              </article>
+              <article class="stat-card danger-card">
+                <span>Out of tolerance</span>
+                <strong id="criticalCount">0</strong>
+              </article>
+              <article class="stat-card">
+                <span>Réception atelier</span>
+                <strong id="receivedAt"></strong>
+              </article>
+            </section>
+
+            <section class="inspection-switcher panel">
+              <div>
+                <p class="eyebrow">Type d’inspection</p>
+                <div class="segmented-control" id="inspectionTypeTabs">
+                  <button class="active" data-inspection-type="fan">Fan blades</button>
+                  <button data-inspection-type="general">Inspection générale</button>
+                </div>
+              </div>
+              <div>
+                <p class="eyebrow">Vue affichée</p>
+                <div class="segmented-control" id="inspectionViewTabs"></div>
+              </div>
+            </section>
+
+            <section class="inspection-grid">
+              <article class="panel fan-panel">
+                <div class="panel-heading fan-heading">
+                  <div>
+                    <p class="eyebrow">Inspection visuelle</p>
+                    <h3 id="inspectionViewTitle">Fan blades · Front view</h3>
+                  </div>
+                  <div class="fan-actions">
+                    <span class="hint">Cliquez sur la roue pour positionner un défaut</span>
+                    <div class="zoom-controls" aria-label="Contrôles de zoom">
+                      <button id="zoomOut" title="Réduire">−</button>
+                      <span id="zoomLevel">100 %</span>
+                      <button id="zoomIn" title="Agrandir">+</button>
+                      <button id="zoomReset" class="zoom-reset" title="Recentrer">Recentrer</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="fan-stage">
+                  <canvas id="fanCanvas" width="760" height="760" aria-label="Vue d’inspection interactive"></canvas>
+                  <div class="zoom-help">Molette : zoom · Glissez la vue · Attrapez un point pour le déplacer</div>
+                  <div id="inspectionCaption" class="fan-caption">18 ailettes · Front view</div>
+                </div>
+              </article>
+
+              <article class="panel current-panel">
+                <div class="panel-heading">
+                  <div>
+                    <p class="eyebrow">Sélection moteur</p>
+                    <h3>Défauts enregistrés</h3>
+                  </div>
+                  <span id="currentDefectBadge" class="counter">0</span>
+                </div>
+                <div id="currentDefects" class="current-defects"></div>
+              </article>
+            </section>
+
+            <section class="panel all-defects-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Registre atelier</p>
+                  <h3>Tous les défauts saisis</h3>
+                </div>
+                <span id="allDefectsBadge" class="counter">0</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Moteur</th>
+                      <th>Vue</th>
+                      <th>Localisation</th>
+                      <th>Type</th>
+                      <th>Statut du défaut</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody id="allDefectsTable"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </section>
+
+      <section id="managementView" class="page-view view hidden">
+        <div class="page-heading">
+          <div>
+            <button class="section-back" data-nav="home">← Accueil</button>
+            <p class="eyebrow">Organisation atelier</p>
+            <h2>Entrées, sorties et parc moteurs</h2>
+            <p>Créez, corrigez et organisez les fiches moteur présentes ou attendues dans l’atelier.</p>
+          </div>
+          <button id="addEngineButton" class="primary-button">+ Ajouter un moteur</button>
+        </div>
+
+        <section class="management-stats stats-grid">
+          <article class="stat-card"><span>Présents en atelier</span><strong id="presentCount">0</strong></article>
+          <article class="stat-card"><span>Arrivées planifiées</span><strong id="plannedCount">0</strong></article>
+          <article class="stat-card"><span>Sorties enregistrées</span><strong id="releasedCount">0</strong></article>
+          <article class="stat-card danger-card"><span>Priorités critiques</span><strong id="managementCriticalCount">0</strong></article>
+        </section>
+
+        <section class="panel fleet-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Parc moteurs</p>
+              <h3>Fiches atelier</h3>
+            </div>
+            <label class="search-box fleet-search">
+              <span>⌕</span>
+              <input id="managementSearch" type="search" placeholder="Rechercher dans le parc" />
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table class="fleet-table">
+              <thead>
+                <tr>
+                  <th>Moteur</th>
+                  <th>Client</th>
+                  <th>Zone</th>
+                  <th>Mouvement</th>
+                  <th>Statut</th>
+                  <th>Priorité</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="managementTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="settingsView" class="page-view view hidden">
+        <div class="page-heading">
+          <div>
+            <button class="section-back" data-nav="home">← Accueil</button>
+            <p class="eyebrow">Réglages locaux</p>
+            <h2>Configuration de l’application</h2>
+            <p>Adaptez les listes proposées dans les formulaires aux pratiques réelles de l’atelier.</p>
+          </div>
+        </div>
+
+        <section class="panel preferences-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Informations générales</p>
+              <h3>Préférences atelier</h3>
+            </div>
+          </div>
+          <form id="preferencesForm" class="preferences-form">
+            <label>
+              <span>Nom affiché de l’atelier</span>
+              <input id="workshopNameInput" name="workshop_name" />
+            </label>
+            <label>
+              <span>Priorité par défaut</span>
+              <select id="defaultPriorityInput" name="default_priority">
+                <option value="critique">Critique</option>
+                <option value="haute">Haute</option>
+                <option value="normale">Normale</option>
+                <option value="basse">Basse</option>
+              </select>
+            </label>
+            <label class="preference-note">
+              <span>Consigne d’inspection</span>
+              <input id="inspectionNoteInput" name="inspection_note" />
+            </label>
+            <button class="primary-button" type="submit">Enregistrer</button>
+          </form>
+        </section>
+
+        <div class="settings-grid">
+          <article class="panel setting-card">
+            <div class="panel-heading"><div><p class="eyebrow">Inspection</p><h3>Types de défauts</h3></div></div>
+            <form class="setting-add-form" data-setting-category="defect_types">
+              <input placeholder="Ex. Décollement revêtement" required />
+              <button class="small-primary" type="submit">Ajouter</button>
+            </form>
+            <div id="defectTypesList" class="setting-list"></div>
+          </article>
+          <article class="panel setting-card">
+            <div class="panel-heading"><div><p class="eyebrow">Référentiel</p><h3>Modèles moteur</h3></div></div>
+            <p class="setting-note">Référentiel verrouillé : l’atelier suit uniquement les moteurs PW1500G.</p>
+            <div id="engineModelsList" class="setting-list"></div>
+          </article>
+          <article class="panel setting-card">
+            <div class="panel-heading"><div><p class="eyebrow">Organisation</p><h3>Zones atelier</h3></div></div>
+            <form class="setting-add-form" data-setting-category="workshop_zones">
+              <input placeholder="Ex. Baie D-02" required />
+              <button class="small-primary" type="submit">Ajouter</button>
+            </form>
+            <div id="workshopZonesList" class="setting-list"></div>
+          </article>
+          <article class="panel setting-card">
+            <div class="panel-heading"><div><p class="eyebrow">Workflow</p><h3>Statuts de contrôle</h3></div></div>
+            <form class="setting-add-form" data-setting-category="workshop_statuses">
+              <input placeholder="Ex. En attente NDT" required />
+              <button class="small-primary" type="submit">Ajouter</button>
+            </form>
+            <div id="workshopStatusesList" class="setting-list"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <div id="defectModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <form id="defectForm" class="modal">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Nouveau point d’inspection</p>
+          <h2 id="modalTitle">Ajouter un défaut</h2>
+          </div>
+          <button type="button" class="icon-button" data-close-modal="defectModal" aria-label="Fermer">×</button>
+        </div>
+        <div class="position-summary">
+          <div class="mini-marker"></div>
+          <div><strong id="selectedBlade">Ailette —</strong><span id="positionHelp">Point positionné sur la vue fan</span></div>
+        </div>
+        <div class="form-grid">
+          <label><span>Localisation *</span><input name="location" required placeholder="Ex. Bord d’attaque, tiers externe" /></label>
+          <label><span>Type de défaut *</span><select id="defectTypeSelect" name="defect_type" required></select></label>
+          <label>
+            <span>Statut du défaut *</span>
+            <select name="defect_status" required>
+              <option value="">Sélectionner</option>
+              <option value="serviceable">Serviceable</option>
+              <option value="repairable">Repairable</option>
+              <option value="out_of_tolerance">Defect out of tolerance</option>
+            </select>
+          </label>
+          <label><span>Photo</span><input name="photo" type="file" accept="image/png,image/jpeg,image/webp" /></label>
+          <label class="span-2"><span>Observation</span><textarea name="observation" rows="3" placeholder="Décrivez l’état constaté..."></textarea></label>
+          <label class="span-2"><span>Commentaire</span><textarea name="comment" rows="3" placeholder="Action recommandée, contrôle complémentaire..."></textarea></label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="secondary-button" data-close-modal="defectModal">Annuler</button>
+          <button type="submit" class="primary-button">Enregistrer le défaut</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="engineModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="engineModalTitle">
+      <form id="engineForm" class="modal engine-modal">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Fiche atelier</p>
+            <h2 id="engineModalTitle">Ajouter un moteur</h2>
+          </div>
+          <button type="button" class="icon-button" data-close-modal="engineModal" aria-label="Fermer">×</button>
+        </div>
+        <input id="engineIdInput" type="hidden" />
+        <div class="form-grid engine-form-grid">
+          <label><span>N° de série *</span><input id="serialNumberInput" required /></label>
+          <label><span>Constructeur *</span><input id="manufacturerInput" required value="Pratt &amp; Whitney" /></label>
+          <label><span>Modèle moteur *</span><select id="engineModelInput" required></select></label>
+          <label><span>Ordre de travail *</span><input id="workOrderInput" required /></label>
+          <label><span>Client *</span><input id="customerInput" required /></label>
+          <label><span>Zone atelier *</span><select id="workshopZoneInput" required></select></label>
+          <label><span>Statut de contrôle *</span><select id="engineStatusInput" required></select></label>
+          <label>
+            <span>Priorité *</span>
+            <select id="enginePriorityInput" required>
+              <option value="critique">Critique</option>
+              <option value="haute">Haute</option>
+              <option value="normale">Normale</option>
+              <option value="basse">Basse</option>
+            </select>
+          </label>
+          <label><span>Date d’arrivée *</span><input id="receivedAtInput" type="date" required /></label>
+          <label>
+            <span>Entrée / sortie *</span>
+            <select id="movementStatusInput" required>
+              <option value="planifie">Arrivée planifiée</option>
+              <option value="present">Présent en atelier</option>
+              <option value="sorti">Sorti de l’atelier</option>
+            </select>
+          </label>
+          <label><span>Sortie prévue</span><input id="plannedExitAtInput" type="date" /></label>
+          <label class="span-2"><span>Notes atelier</span><textarea id="engineNotesInput" rows="3" placeholder="Informations utiles pour l’équipe..."></textarea></label>
+        </div>
+        <div class="modal-actions split-actions">
+          <button id="deleteEngineButton" type="button" class="danger-button hidden">Supprimer la fiche</button>
+          <div>
+            <button type="button" class="secondary-button" data-close-modal="engineModal">Annuler</button>
+            <button type="submit" class="primary-button">Enregistrer la fiche</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
